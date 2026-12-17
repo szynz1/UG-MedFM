@@ -1,0 +1,10 @@
+{
+  "datasets": [
+    {
+      "id": "Pancreas",
+      "category": "Pancreas",
+      "ct_dir": "/data/szy/Datasets/Pancreas/ImagesTr",
+      "label_dir": "/data/szy/Datasets/Pancreas/LabelsTr"
+    }
+  ]
+}

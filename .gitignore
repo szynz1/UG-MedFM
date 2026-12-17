@@ -1,0 +1,41 @@
+# Python caches, build artifacts, and local environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+*.egg-info/
+/build/
+/dist/
+.env
+.env.*
+!.env.example
+
+# Local datasets and medical images
+/data/
+/datasets/
+*.nii
+*.nii.gz
+*.dcm
+*.nrrd
+*.mha
+*.mhd
+
+# Model weights and generated experiment outputs
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+/checkpoints/
+/case_uncertainty_results/
+/outputs/
+/runs/
+/wandb/
+
+# Local editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

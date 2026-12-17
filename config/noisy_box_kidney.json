@@ -1,0 +1,10 @@
+{
+  "datasets": [
+    {
+      "id": "kidney_tumor",
+      "category": "Kidney tumor",
+      "ct_dir": "/data/szy/Datasets/kits19/ImagesTr",
+      "label_dir": "/data/szy/Datasets/kits19/LabelsTr"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+    "dataset_name": "CervicalCancerCT",
+    "categories": ["Cervical cancer"],
+    "demo_case": {
+        "ct_path": "/data/szy/SegVol/test/Images/25.nii.gz",
+        "gt_path": "/data/szy/SegVol/test/Labels/25.nii.gz"
+    }
+}

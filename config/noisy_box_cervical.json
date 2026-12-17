@@ -1,0 +1,10 @@
+{
+  "datasets": [
+    {
+      "id": "cervical_cancer",
+      "category": "Cervical cancer",
+      "ct_dir": "/data/szy/Datasets/CervicalCancer/ImagesTr",
+      "label_dir": "/data/szy/Datasets/CervicalCancer/LabelsTr"
+    }
+  ]
+}
