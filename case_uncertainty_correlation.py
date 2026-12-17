@@ -164,19 +164,19 @@ def compute_single_pass_uncertainties(
 
 
 def compute_tta_uncertainties(
-    mean_pred: torch.Tensor,
-    variance_unc: torch.Tensor,
     predictions_tensor: torch.Tensor,
     top_percent: float,
     roi_mask: Optional[torch.Tensor] = None,
 ) -> Dict[str, float]:
-    predictions_tensor = clean_probability_map(predictions_tensor)
-    mean_pred = clean_probability_map(mean_pred)
-    tta_mi = binary_entropy(mean_pred) - binary_entropy(predictions_tensor).mean(dim=0)
+    probabilities = predictions_tensor.float()
+    predictive_entropy = binary_entropy(probabilities.mean(dim=0))
+    expected_entropy = binary_entropy(probabilities).mean(dim=0)
+    tta_mi = predictive_entropy - expected_entropy
     tta_mi = torch.clamp(tta_mi, min=0.0)
+    variance = probabilities.var(dim=0, unbiased=False)
     return {
-        "tta_entropy_uncertainty": top_percent_mean(binary_entropy(mean_pred), top_percent, mask=roi_mask),
-        "tta_variance_uncertainty": top_percent_mean(variance_unc, top_percent, mask=roi_mask),
+        "tta_entropy_uncertainty": top_percent_mean(predictive_entropy, top_percent, mask=roi_mask),
+        "tta_variance_uncertainty": top_percent_mean(variance, top_percent, mask=roi_mask),
         "tta_mi_uncertainty": top_percent_mean(tta_mi, top_percent, mask=roi_mask),
     }
 
@@ -348,15 +348,6 @@ def export_sorted_cases(records: List[dict], out_dir: str):
     print(f"Saved sorted case JSON files to: {out_dir}")
 
 
-def unpack_tta_results(tta_results) -> Optional[Tuple[torch.Tensor, torch.Tensor, torch.Tensor]]:
-    if tta_results is None or len(tta_results) < 5:
-        return None
-    mean_pred, variance_unc, _, _, predictions_tensor = tta_results
-    if mean_pred is None or variance_unc is None or predictions_tensor is None:
-        return None
-    return mean_pred, variance_unc, predictions_tensor
-
-
 def set_inference_defaults(args):
     args.use_text_prompt = True
     args.use_box_prompt = True
@@ -391,7 +382,7 @@ def process_case(
         print(f"[SKIP] {ct_name}: baseline prediction failed.")
         return None
 
-    tta_results = analyzer.predict_with_tta(
+    predictions_tensor = analyzer.predict_with_tta(
         image.unsqueeze(0),
         image_zoom.unsqueeze(0),
         gt3D.unsqueeze(0),
@@ -401,15 +392,9 @@ def process_case(
         strategies=fixed_strategies,
         seed=123,
     )
-    unpacked = unpack_tta_results(tta_results)
-    if unpacked is None:
+    if predictions_tensor is None:
         print(f"[SKIP] {ct_name}: TTA prediction failed.")
         return None
-
-    mean_pred, variance_unc, predictions_tensor = unpacked
-    predictions_tensor = clean_probability_map(predictions_tensor)
-    mean_pred = clean_probability_map(mean_pred)
-    variance_unc = clean_uncertainty_map(variance_unc)
 
     record = {
         "case": case_name_from_file(ct_name),
@@ -426,8 +411,6 @@ def process_case(
     )
     record.update(
         compute_tta_uncertainties(
-            mean_pred,
-            variance_unc,
             predictions_tensor,
             top_percent=args.case_uncertainty_top_percent,
             roi_mask=roi_mask,

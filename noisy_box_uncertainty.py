@@ -97,13 +97,12 @@ def evaluate_condition(analyzer, args, data, category, box, strategies):
     )
     if probability is None or not torch.isfinite(probability).all():
         raise RuntimeError("Direct prediction missing or non-finite")
-    result = analyzer.predict_with_tta(
+    predictions = analyzer.predict_with_tta(
         image, zoom, gt, gt_zoom, [category], n_tta=10,
         strategies=strategies, seed=123, box_prompt=box, strict=True,
     )
-    if result is None or len(result) != 5 or result[4] is None or len(result[4]) != 10:
+    if predictions is None or len(predictions) != 10:
         raise RuntimeError("Exactly 10 TTA predictions are required")
-    predictions = result[4]
     if not torch.isfinite(predictions).all() or not np.isfinite(dice):
         raise RuntimeError("Non-finite predictions/metrics")
     # Use the same half-precision stored masks and pairwise Dice routine as the
